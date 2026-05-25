@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Cuestionario: Arquitectura y Computación Heterogénea</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fce4ec 0%, #fff3e0 50%, #e0f2f1 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Poppins', system-ui, sans-serif;
+            padding: 1rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .quiz-wrapper {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            background: #fffffff0;
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.25);
+            padding: 1.8rem;
+            transition: all 0.2s;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 1.2rem;
+            border-bottom: 4px solid #ff8c42;
+            padding-bottom: 0.7rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #1e6f9f, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.2px;
+        }
+
+        .sub {
+            color: #e67e22;
+            font-size: 0.85rem;
+            margin-top: 0.2rem;
+            font-weight: 600;
+        }
+
+        .progress-area {
+            background: #e6e0f0;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #1a4a6e;
+            font-weight: 700;
+        }
+
+        .question-counter {
+            font-weight: 800;
+            background: #ffcc88;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            color: #5a3a1a;
+        }
+
+        .score-badge {
+            background: #88ccaa;
+            padding: 0.2rem 0.8rem;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #1a4a2e;
+        }
+
+        .question-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.3rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            border-left: 8px solid #ff8c42;
+            border-right: 1px solid #f0e0d0;
+            transition: all 0.2s;
+        }
+
+        .question-card.tono-1 { border-left-color: #FF6B6B; background: #fff5f5; }
+        .question-card.tono-2 { border-left-color: #4ECDC4; background: #f0fffe; }
+        .question-card.tono-3 { border-left-color: #FFE66D; background: #fffdf0; }
+        .question-card.tono-4 { border-left-color: #A8E6CF; background: #f4fff8; }
+        .question-card.tono-5 { border-left-color: #FFB347; background: #fff7e8; }
+        .question-card.tono-6 { border-left-color: #B980F0; background: #f9f0ff; }
+        .question-card.tono-7 { border-left-color: #FF8C94; background: #fff0f2; }
+        .question-card.tono-8 { border-left-color: #6C5B7B; background: #f4f0f8; }
+        .question-card.tono-9 { border-left-color: #F08A5D; background: #fff4e8; }
+        .question-card.tono-10 { border-left-color: #83C5BE; background: #f0faf8; }
+
+        .question-text {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: #2c3e66;
+            margin-bottom: 1.2rem;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+            cursor: pointer;
+            padding: 0.6rem 0.8rem;
+            border-radius: 1rem;
+            background: #fefaf5;
+            border: 2px solid #e0d0c0;
+            transition: all 0.15s;
+        }
+
+        .option:hover {
+            background: #fff4e6;
+            border-color: #ffaa66;
+            transform: scale(1.01);
+        }
+
+        input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid #e67e22;
+            border-radius: 50%;
+            margin-top: 0.1rem;
+            cursor: pointer;
+            background: white;
+            flex-shrink: 0;
+        }
+
+        input[type="radio"]:checked {
+            background-color: #e67e22;
+            border-color: #e67e22;
+            box-shadow: inset 0 0 0 3px white;
+        }
+
+        .option label {
+            flex: 1;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            cursor: pointer;
+            color: #2c3e66;
+            font-weight: 600;
+        }
+
+        .feedback {
+            margin-top: 0.8rem;
+            padding: 0.7rem 1rem;
+            border-radius: 1rem;
+            font-size: 0.85rem;
+            background: #fef7e8;
+            border-left: 5px solid;
+            line-height: 1.4;
+            color: #2c3e50;
+        }
+
+        .feedback.correct {
+            border-left-color: #44aa66;
+            background: #e0ffe8;
+        }
+
+        .feedback.incorrect {
+            border-left-color: #ff6666;
+            background: #ffe6e6;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn {
+            border: none;
+            background: #ddd0c0;
+            color: #4a3a2a;
+            font-weight: 800;
+            padding: 0.6rem 1.3rem;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: #3a86ff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2a6ad0;
+            transform: scale(1.02);
+        }
+
+        .btn-secondary {
+            background: #e67e22;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #d46a10;
+        }
+
+        .btn-reset {
+            background: #cc6644;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #aa4422;
+        }
+
+        .btn-success {
+            background: #44aa66;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #338855;
+        }
+
+        .results-area {
+            margin-top: 1.5rem;
+            background: #fff2e0;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            border: 2px solid #ffaa33;
+            display: none;
+        }
+
+        .results-area h3 {
+            color: #cc5500;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-summary {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: bold;
+            color: #1f4a2e;
+        }
+
+        .result-detail {
+            max-height: 280px;
+            overflow-y: auto;
+            font-size: 0.8rem;
+        }
+
+        .result-item {
+            padding: 0.4rem;
+            border-bottom: 1px solid #ffd9a0;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 1.2rem;
+            color: #aa8855;
+        }
+
+        @media (max-width: 600px) {
+            .quiz-wrapper {
+                padding: 1rem;
+            }
+            .question-text {
+                font-size: 0.98rem;
+            }
+            .option label {
+                font-size: 0.88rem;
+            }
+            .btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-wrapper">
+    <div class="header">
+        <h1>⚛️ Arquitectura y Computación Heterogénea</h1>
+        <div class="sub">Intel Thread Director, memoria unificada, chiplets, NPUs y tendencias 2025-2026</div>
+    </div>
+
+    <div class="progress-area">
+        <span class="question-counter" id="questionCounter">Pregunta 1 / 20</span>
+        <span class="score-badge" id="liveScore">✅ Aciertos: 0</span>
+    </div>
+
+    <div id="questionContainer"></div>
+
+    <div class="nav-buttons">
+        <button id="prevBtn" class="btn btn-secondary">◀ Anterior</button>
+        <button id="nextBtn" class="btn btn-primary">Siguiente ▶</button>
+        <button id="resetBtn" class="btn btn-reset">⟳ Reiniciar</button>
+        <button id="correctionBtn" class="btn btn-success">🔒 Corrección total</button>
+    </div>
+
+    <div id="resultsPanel" class="results-area"></div>
+    <footer>📌 Selecciona una opción → retroalimentación inmediata. Al finalizar, solicita corrección al profesor.</footer>
+</div>
+
+<script>
+    // ==================== MEDIDAS DE SEGURIDAD ====================
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'F12') {
+            e.preventDefault();
+            return false;
+        }
+        if ((e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J' || e.key === 'C' || e.key === 'K' || e.key === 'E' || e.key === 'M')) ||
+            (e.ctrlKey && e.key === 'u') ||
+            (e.ctrlKey && e.key === 's')) {
+            e.preventDefault();
+            return false;
+        }
+        document.addEventListener('contextmenu', function(ev) {
+            ev.preventDefault();
+            return false;
+        });
+    });
+
+    // ==================== DATOS DEL CUESTIONARIO ====================
+    const questionsData = [
+        { text: "En la arquitectura híbrida de Intel, ¿cuál es la función crítica del 'Intel Thread Director' que lo diferencia de un planificador (scheduler) tradicional de software?",
+          options: ["La asignación estática de hilos basada en la prioridad definida por el programador en el código fuente.", "La monitorización por hardware en nanosegundos de carga, temperatura y estado energético para decidir la asignación dinámica entre P-cores y E-cores.", "El aumento automático de la frecuencia de reloj (overclocking) de los E-cores cuando se detecta una carga de trabajo de IA.", "La emulación de instrucciones AVX-512 en los núcleos de eficiencia para mantener la compatibilidad binaria.", "La gestión exclusiva del intercambio de datos entre la NPU y la memoria caché de nivel 3 (L3)."],
+          correct: "b",
+          explanation: "Correcta (b): Es un componente de hardware que toma decisiones en tiempo real (nanosegundos) analizando variables físicas y de carga, no un simple planificador de software."
+        },
+        { text: "¿Por qué la arquitectura de 'Memoria Unificada' de AMD es considerada un cambio de paradigma para la ejecución de LLMs locales de más de 70B de parámetros?",
+          options: ["Porque permite utilizar almacenamiento SSD NVMe como si fuera memoria RAM de baja latencia.", "Porque elimina la necesidad de copiar datos entre los espacios de memoria física de la CPU, GPU y NPU, reduciendo latencia y consumo.", "Porque aumenta la velocidad de transferencia del bus PCIe 6.0 para compensar la falta de VRAM dedicada.", "Porque utiliza la 3D V-Cache para almacenar pesos de modelos de lenguaje de forma persistente.", "Porque permite que la NPU acceda a la memoria RAM del sistema mientras la GPU está en estado de reposo."],
+          correct: "b",
+          explanation: "Correcta (b): El cuello de botella tradicional es la copia de datos entre componentes; la memoria unificada permite acceso simultáneo sin copias, vital para modelos grandes."
+        },
+        { text: "En un escenario de diagnóstico donde un 'AI PC' de 2026 presenta una degradación de rendimiento térmico al ejecutar tareas mixtas, ¿qué ventaja aporta el diseño de chiplets sobre el monolítico?",
+          options: ["Permite desactivar físicamente bloques de silicio redundantes sin afectar el bus de datos.", "Mejora la eficiencia térmica al distribuir funciones en bloques de silicio independientes que pueden fabricarse con procesos optimizados.", "Facilita la limpieza del encapsulado al separar los componentes que generan más calor.", "Aumenta la superficie de contacto con el disipador al tener varios chips en lugar de uno.", "Reduce la resistencia eléctrica de las interconexiones internas al eliminar el uso de silicio dopado."],
+          correct: "b",
+          explanation: "Correcta (b): La arquitectura modular por chiplets permite usar el nodo de fabricación más adecuado para cada bloque, optimizando el rendimiento por vatio y la gestión térmica."
+        },
+        { text: "¿Qué diferencia técnica fundamental define la transición de un 'AI PC' hacia un 'Agent Computer' según la visión estratégica de 2026?",
+          options: ["El incremento de la frecuencia de la NPU por encima de los 5.0 GHz.", "El paso de la inferencia bajo demanda a sistemas con cargas de trabajo de IA persistentes, autónomas y con arquitecturas de memoria específicas.", "La sustitución total de los núcleos de propósito general (CPU) por unidades de procesamiento tensorial.", "La obligatoriedad de tener una conexión 6G constante para la actualización de pesos del modelo.", "La integración de la NPU directamente dentro del controlador de memoria (IMC)."],
+          correct: "b",
+          explanation: "Correcta (b): El 'Agent Computer' requiere infraestructura que soporte agentes autónomos persistentes, rediseñando memoria, interconexión y seguridad."
+        },
+        { text: "Al evaluar el nodo Intel 18A frente a sus competidores, ¿cuál es el beneficio estructural clave más allá de la simple miniaturización de transistores?",
+          options: ["La capacidad de integrar una GPU dedicada dentro del mismo chiplet de la CPU.", "La implementación de innovaciones estructurales que permiten mayor densidad de transistores sin incrementar el consumo energético.", "La eliminación total de las fugas de corriente mediante el uso de silicio sobre aislante (SOI).", "La reducción del costo de fabricación al utilizar máquinas de litografía de generación anterior.", "La posibilidad de operar a voltajes superiores a los 2.0V sin degradación del silicio."],
+          correct: "b",
+          explanation: "Correcta (b): El nodo 18A permite empaquetar más funciones en el mismo espacio manteniendo la eficiencia energética."
+        },
+        { text: "¿Cuál es el objetivo principal de los núcleos Sierra Forest (Xeon Familia 6) de Intel en el entorno de centros de datos?",
+          options: ["Ofrecer la máxima frecuencia de reloj posible para aplicaciones de trading de alta frecuencia.", "Proporcionar una densidad extrema de núcleos eficientes (E-cores) para maximizar el throughput en nubes masivas con bajo coste energético.", "Sustituir a las GPUs en el entrenamiento de modelos fundacionales de IA.", "Implementar memoria HBM3 directamente sobre el encapsulado de la CPU.", "Reducir la latencia de acceso a disco en bases de datos relacionales."],
+          correct: "b",
+          explanation: "Correcta (b): Están diseñados para nubes masivas donde la densidad de cómputo por vatio y el número de núcleos eficientes son críticos."
+        },
+        { text: "En el contexto de AMD Zen 5, ¿cómo influye técnicamente la '3D V-Cache' en las aplicaciones sensibles a la memoria como el gaming?",
+          options: ["Aumenta la velocidad de reloj de los núcleos de forma proporcional al tamaño de la caché.", "Reduce la latencia de acceso a datos mediante el apilamiento vertical de memoria caché, proporcionando ventajas tangibles en rendimiento.", "Permite que la CPU use la caché como una extensión de la memoria RAM del sistema.", "Elimina la necesidad de tener una memoria caché de nivel 1 (L1) y nivel 2 (L2).", "Funciona como un buffer de pre-renderizado para la GPU integrada."],
+          correct: "b",
+          explanation: "Correcta (b): El apilamiento vertical reduce la latencia física de acceso a los datos, determinante en aplicaciones donde el tiempo de respuesta es clave."
+        },
+        { text: "¿Por qué la integración de NPUs locales se considera crítica para los dispositivos de borde (edge computing) en 2026?",
+          options: ["Porque permite que los dispositivos funcionen sin necesidad de un sistema operativo.", "Porque facilita la inferencia de modelos de IA locales preservando la privacidad y reduciendo la latencia sin agotar la batería.", "Porque permite minar criptomonedas de forma eficiente durante los periodos de inactividad del usuario.", "Porque sustituye la necesidad de tener controladores de red (NIC) de alta velocidad.", "Porque las NPUs son capaces de corregir errores de hardware en otros componentes del chip."],
+          correct: "b",
+          explanation: "Correcta (b): La NPU local permite ejecutar tareas inteligentes offline, asegurando privacidad, baja latencia y eficiencia energética."
+        },
+        { text: "Si un desarrollador necesita ejecutar un modelo de lenguaje de 70B+ parámetros en un portátil sin conexión a la nube, ¿qué característica técnica de AMD debería priorizar?",
+          options: ["La cantidad de núcleos P-cores en la configuración Zen 5.", "La capacidad de memoria unificada de hasta 192 GB en la serie Ryzen AI Max.", "La presencia de una GPU con trazado de rayos (ray tracing) de hardware.", "El soporte para instrucciones AVX-512.", "La velocidad del bus Infinity Fabric entre los chiplets."],
+          correct: "b",
+          explanation: "Correcta (b): Para LLMs grandes locales se requiere el gran pool de memoria unificada que AMD ofrece para evitar cuellos de botella."
+        },
+        { text: "¿Cuál es el principal desafío técnico que resuelve el diseño de 'Especialización Funcional' frente al 'Paralelismo Masivo' tradicional?",
+          options: ["La dificultad de programar hilos de ejecución en lenguajes de alto nivel.", "La ineficiencia de usar núcleos genéricos potentes para tareas sencillas o procesos de fondo que consumen mucha energía.", "El límite físico de cuántos núcleos idénticos se pueden colocar en un PCB.", "La incompatibilidad entre diferentes versiones de sistemas operativos.", "La necesidad de refrigeración líquida en todos los dispositivos móviles."],
+          correct: "b",
+          explanation: "Correcta (b): El cambio hacia SoCs heterogéneos busca que cada componente esté optimizado para una función específica, mejorando la eficiencia general."
+        },
+        { text: "En la comparativa estratégica de 2026, ¿cuál es la ventaja competitiva del modelo 'IDM' (fabricación propia) de Intel frente al modelo 'Fabless' de AMD?",
+          options: ["Intel puede diseñar sus propios logotipos de marketing sin consultar a terceros.", "Intel posee un control total sobre la integración vertical y la optimización del nodo de proceso (como el 18A) para sus arquitecturas.", "AMD está obligada a compartir sus diseños de chips con la competencia.", "El modelo de Intel elimina la necesidad de usar software de diseño asistido por computadora (CAD).", "Intel no necesita pagar licencias de uso para la arquitectura x86."],
+          correct: "b",
+          explanation: "Correcta (b): La integración vertical permite a Intel optimizar sus arquitecturas para sus propios nodos de vanguardia, cerrando brechas con competidores."
+        },
+        { text: "¿Qué métrica de rendimiento ha pasado a ser la más relevante para los centros de datos que sostienen la infraestructura de IA global en 2026?",
+          options: ["La frecuencia de reloj máxima alcanzada por un solo núcleo.", "El número total de transistores por centímetro cuadrado en el PCB de la placa base.", "La densidad de cómputo por vatio (eficiencia energética) para maximizar el throughput de inferencia.", "La velocidad de rotación de los ventiladores del sistema de refrigeración.", "El tiempo de arranque del BIOS/UEFI."],
+          correct: "c",
+          explanation: "Correcta (c): Debido a la presión regulatoria y los límites de consumo, maximizar el trabajo realizado por cada vatio consumido es la métrica de éxito."
+        },
+        { text: "Un sistema que ejecuta simultáneamente una videollamada con efectos de IA, un juego y un asistente local activo es un caso de diagnóstico de:",
+          options: ["Saturación del bus de memoria por falta de ancho de banda.", "Eficacia de la gestión de cargas mixtas y heterogéneas mediante arquitecturas híbridas o chiplets.", "Fallo en la unidad de punto flotante de la CPU.", "Necesidad de migrar toda la carga a la nube por falta de potencia local.", "Incompatibilidad entre la GPU integrada y la NPU."],
+          correct: "b",
+          explanation: "Correcta (b): Los procesadores modernos de 2026 están diseñados para gestionar escenarios de multitarea heterogénea sin degradar el rendimiento."
+        },
+        { text: "¿Cuál es el impacto técnico de la arquitectura modular de chiplets en los costes de fabricación de procesadores complejos?",
+          options: ["Aumenta los costes debido a la necesidad de más material de silicio para las interconexiones.", "Reduce los costes al permitir fabricar cada bloque con el proceso más adecuado y escalar componentes sin rediseñar todo el chip.", "Obliga a usar zócalos (sockets) más grandes y caros.", "Elimina la necesidad de realizar pruebas de calidad (binning) en el silicio.", "Requiere el uso de metales preciosos para las soldaduras entre chiplets."],
+          correct: "b",
+          explanation: "Correcta (b): La modularidad permite flexibilidad y reutilización de bloques, optimizando la cadena de producción y reduciendo gastos de rediseño total."
+        },
+        { text: "¿Cómo se posiciona Panther Lake (Core Ultra Series 3) dentro de la estrategia de Intel para 2026?",
+          options: ["Como la solución de mayor rendimiento para servidores de bases de datos.", "Como la plataforma de referencia para el 'AI PC' en movilidad, priorizando la eficiencia de la NPU y la duración de la batería.", "Como un procesador de bajo coste para dispositivos de internet de las cosas (IoT).", "Como el primer chip de Intel en abandonar completamente la arquitectura x86.", "Como una tarjeta gráfica dedicada externa conectada por Thunderbolt."],
+          correct: "b",
+          explanation: "Correcta (b): Está diseñado para notebooks donde la eficiencia energética y la IA local son factores determinantes."
+        },
+        { text: "¿Qué problema crítico de las arquitecturas convencionales de IA resuelve el enfoque de AMD Ryzen AI Max?",
+          options: ["La falta de núcleos de procesamiento de texto en las CPUs.", "Las transferencias constantes de datos entre la RAM de la CPU, la VRAM de la GPU y la memoria de la NPU que generan latencia.", "La imposibilidad de ejecutar sistemas operativos de 64 bits.", "El excesivo ruido generado por las fuentes de alimentación de los portátiles.", "La limitación de usar solo un monitor externo a la vez."],
+          correct: "b",
+          explanation: "Correcta (b): Al unificar el pool de memoria, se eliminan los cuellos de botella de transferencia entre componentes especializados."
+        },
+        { text: "Según las tendencias de 2026, la 'especialización funcional' dentro del silicio se considera:",
+          options: ["Una moda pasajera que volverá al diseño monolítico en 2030.", "Un proceso irreversible donde cada componente del SoC está optimizado para una función específica como P-core, E-core o NPU.", "Una técnica utilizada exclusivamente por fabricantes de smartphones.", "Una degradación de la potencia bruta en favor del marketing.", "Un riesgo de seguridad que permite ataques de canal lateral más sencillos."],
+          correct: "b",
+          explanation: "Correcta (b): La industria ha convergido en que la eficiencia y la IA requieren componentes especializados trabajando en conjunto, no solo más núcleos genéricos."
+        },
+        { text: "En el segmento de servidores, ¿qué permite a AMD ofrecer hasta 192 núcleos por socket con la arquitectura EPYC Zen 5?",
+          options: ["El uso de transistores de tamaño atómico.", "Su arquitectura de chiplets que permite una escalabilidad modular extrema para cargas de trabajo distribuidas.", "La eliminación de la memoria caché para ahorrar espacio en el silicio.", "El apilamiento de hasta 10 CPUs una encima de otra.", "El uso de un sistema operativo propietario que comprime las instrucciones."],
+          correct: "b",
+          explanation: "Correcta (b): El diseño modular por chiplets permite a AMD escalar masivamente el número de núcleos en un solo socket para centros de datos."
+        },
+        { text: "¿Cuál es el rol de los 'E-cores' (núcleos de eficiencia) en la gestión dinámica de energía de un procesador de 2026?",
+          options: ["Actuar como núcleos de respaldo en caso de que los P-cores fallen.", "Ejecutar tareas de fondo y procesos de baja intensidad para minimizar el consumo energético sin sacrificar la capacidad de respuesta.", "Procesar exclusivamente las instrucciones relacionadas con la encriptación de datos.", "Convertir el calor residual del procesador en energía eléctrica.", "Proporcionar la potencia necesaria para el arranque inicial del sistema (POST)."],
+          correct: "b",
+          explanation: "Correcta (b): La jerarquía de núcleos permite que las tareas ligeras no desperdicien recursos y energía de los núcleos de alto rendimiento."
+        },
+        { text: "¿Qué factor determinará principalmente la elección entre una plataforma Intel o AMD en 2026, más allá del rendimiento bruto?",
+          options: ["El color del empaque del procesador.", "El ecosistema de software, las capacidades específicas de IA local y la eficiencia energética para el caso de uso particular.", "La compatibilidad con teclados mecánicos antiguos.", "El número de puertos USB soportados nativamente por el chipset.", "La posibilidad de cambiar físicamente los núcleos del procesador por parte del usuario."],
+          correct: "b",
+          explanation: "Correcta (b): La convergencia técnica hace que el valor real resida en cómo el software aprovecha el hardware heterogéneo y la eficiencia en tareas específicas."
+        }
+    ];
+
+    let userAnswers = new Array(20).fill(null);
+    let currentIndex = 0;
+
+    const questionContainer = document.getElementById('questionContainer');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const correctionBtn = document.getElementById('correctionBtn');
+    const questionCounterSpan = document.getElementById('questionCounter');
+    const liveScoreSpan = document.getElementById('liveScore');
+    const resultsPanel = document.getElementById('resultsPanel');
+
+    const tonos = ['tono-1', 'tono-2', 'tono-3', 'tono-4', 'tono-5', 'tono-6', 'tono-7', 'tono-8', 'tono-9', 'tono-10'];
+
+    function updateLiveScore() {
+        let correctCount = 0;
+        for (let i = 0; i < userAnswers.length; i++) {
+            if (userAnswers[i] && userAnswers[i] === questionsData[i].correct) correctCount++;
+        }
+        liveScoreSpan.textContent = `✅ Aciertos: ${correctCount} / 20`;
+        return correctCount;
+    }
+
+    function saveAnswer(selectedLetter) {
+        userAnswers[currentIndex] = selectedLetter;
+        updateLiveScore();
+        renderCurrentQuestion();
+    }
+
+    function renderCurrentQuestion() {
+        const q = questionsData[currentIndex];
+        const selected = userAnswers[currentIndex];
+        const letters = ['a', 'b', 'c', 'd', 'e'];
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            const letter = letters[idx];
+            const isChecked = (selected === letter);
+            optionsHtml += `
+                <div class="option" data-letter="${letter}">
+                    <input type="radio" name="question" value="${letter}" id="opt_${letter}" ${isChecked ? 'checked' : ''}>
+                    <label for="opt_${letter}"><strong>${letter.toUpperCase()})</strong> ${opt}</label>
+                </div>
+            `;
+        });
+
+        let feedbackHtml = '';
+        if (selected) {
+            const isCorrect = (selected === q.correct);
+            const correctLetter = q.correct;
+            const correctText = q.options[letters.indexOf(correctLetter)];
+            const explanation = q.explanation;
+            if (isCorrect) {
+                feedbackHtml = `<div class="feedback correct">✅ <strong>¡Correcto!</strong> ${explanation}</div>`;
+            } else {
+                feedbackHtml = `<div class="feedback incorrect">❌ <strong>Incorrecto.</strong> La respuesta correcta es ${correctLetter.toUpperCase()}) ${correctText}.<br>${explanation}</div>`;
+            }
+        } else {
+            feedbackHtml = `<div class="feedback" style="border-left-color:#ffcc88; background:#fff5e6;">⚡ Selecciona una opción para ver la retroalimentación.</div>`;
+        }
+
+        const tonoClass = tonos[currentIndex % tonos.length];
+
+        const html = `
+            <div class="question-card ${tonoClass}">
+                <div class="question-text">${q.text}</div>
+                <div class="options" id="optionsContainer">
+                    ${optionsHtml}
+                </div>
+                ${feedbackHtml}
+            </div>
+        `;
+        questionContainer.innerHTML = html;
+
+        const optionDivs = document.querySelectorAll('.option');
+        optionDivs.forEach(div => {
+            const radio = div.querySelector('input[type="radio"]');
+            const letter = div.getAttribute('data-letter');
+            if (radio) {
+                radio.addEventListener('change', () => {
+                    if (radio.checked) saveAnswer(letter);
+                });
+            }
+            div.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    const radioInside = div.querySelector('input');
+                    if (radioInside && !radioInside.checked) {
+                        radioInside.checked = true;
+                        saveAnswer(letter);
+                    }
+                }
+            });
+        });
+
+        questionCounterSpan.textContent = `Pregunta ${currentIndex+1} / 20`;
+    }
+
+    function showFinalResultsWithPassword() {
+        const password = prompt("🔐 Para ver la corrección total, ingresa la contraseña:");
+        if (password === "Tecno2026") {
+            let correctCount = 0;
+            let detailsHtml = '';
+            for (let i = 0; i < questionsData.length; i++) {
+                const q = questionsData[i];
+                const userAns = userAnswers[i];
+                const isCorrect = (userAns === q.correct);
+                if (isCorrect) correctCount++;
+                const statusIcon = isCorrect ? '✅' : '❌';
+                const userShow = userAns ? userAns.toUpperCase() : '—';
+                const correctShow = q.correct.toUpperCase();
+                detailsHtml += `
+                    <div class="result-item">
+                        <span style="min-width: 30px;">${statusIcon}</span>
+                        <span><strong>Pregunta ${i+1}</strong> (Tu respuesta: ${userShow} / Correcta: ${correctShow})</span>
+                    </div>
+                `;
+            }
+            const percent = Math.round((correctCount / 20) * 100);
+            resultsPanel.innerHTML = `
+                <h3>📊 Resultado final</h3>
+                <div class="result-summary">🎯 Aciertos: ${correctCount} de 20 (${percent}%)</div>
+                <div class="result-detail">${detailsHtml}</div>
+                <button id="closeResultsBtn" class="btn btn-secondary" style="margin-top: 10px; width:100%;">✖ Cerrar resumen</button>
+            `;
+            resultsPanel.style.display = 'block';
+            document.getElementById('closeResultsBtn')?.addEventListener('click', () => {
+                resultsPanel.style.display = 'none';
+            });
+        } else {
+            alert("❌ Solicita la corrección a tu profesor.");
+        }
+    }
+
+    function nextQuestion() {
+        if (currentIndex < 19) {
+            currentIndex++;
+            renderCurrentQuestion();
+        } else {
+            const unanswered = userAnswers.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if (confirm(`Aún tienes ${unanswered} pregunta(s) sin responder. ¿Deseas finalizar de todas formas? Las no respondidas se contarán como incorrectas.`)) {
+                    showFinalResultsWithPassword();
+                }
+            } else {
+                showFinalResultsWithPassword();
+            }
+        }
+    }
+
+    function prevQuestion() {
+        if (currentIndex > 0) {
+            currentIndex--;
+            renderCurrentQuestion();
+        } else {
+            alert("Ya estás en la primera pregunta.");
+        }
+    }
+
+    function resetQuiz() {
+        if (confirm("¿Reiniciar todo el cuestionario? Se perderán todas las respuestas.")) {
+            userAnswers = new Array(20).fill(null);
+            currentIndex = 0;
+            resultsPanel.style.display = 'none';
+            updateLiveScore();
+            renderCurrentQuestion();
+        }
+    }
+
+    prevBtn.addEventListener('click', prevQuestion);
+    nextBtn.addEventListener('click', nextQuestion);
+    resetBtn.addEventListener('click', resetQuiz);
+    correctionBtn.addEventListener('click', showFinalResultsWithPassword);
+
+    renderCurrentQuestion();
+    updateLiveScore();
+</script>
+</body>
+</html>
